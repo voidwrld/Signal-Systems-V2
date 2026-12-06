@@ -146,6 +146,7 @@ async function handlePrefixCommand(message, client) {
   }
 }
 
+
 async function handleCountingGame(message, client) {
   try {
     const config = await getCountingGameConfig(client, message.guild.id);
@@ -166,7 +167,10 @@ async function handleCountingGame(message, client) {
         currentStreak: 0,
       });
 
-      const failureMessage = await message.channel.send(`❌ Count broken by <@${message.author.id}>. The sequence has been reset to **1**.`);
+      const failureMessage = await message.channel.send(
+        `❌ Count broken by <@${message.author.id}>. The sequence has been reset to **1**.`
+      );
+
       setTimeout(() => {
         failureMessage.delete().catch(() => {});
       }, 10000);
@@ -174,7 +178,18 @@ async function handleCountingGame(message, client) {
       return true;
     }
 
-    await recordCorrectCount(client, message.guild.id, message.author.id);
+    // Record the successful count
+    await recordCorrectCount(
+      client,
+      message.guild.id,
+      message.author.id
+    );
+
+    // React with a green checkmark
+    await message.react('✅').catch((error) => {
+      logger.error('Failed to add counting success reaction:', error);
+    });
+
     return true;
   } catch (error) {
     logger.error('Error handling counting game:', error);
