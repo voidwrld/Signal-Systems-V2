@@ -167,8 +167,6 @@ async function handleCountingGame(message, client) {
         logger.error('Failed to add counting failure reaction:', error);
       });
 
-      await message.delete().catch(() => {});
-
       await saveCountingGameConfig(client, message.guild.id, {
         ...config,
         nextNumber: 1,
