@@ -513,13 +513,36 @@ export async function clearQueue(client, interaction) {
 }
 
 export async function setTwentyFourSeven(client, interaction, enabled) {
-    const guildData = getGuildMusicData(interaction.guild.id);
+    const guildId = interaction.guild.id;
+    const player = getPlayer(client, guildId);
+
+    if (!player) {
+        throw new TitanBotError(
+            'No player',
+            ErrorTypes.USER_INPUT,
+            'Join a voice channel first before changing 24/7 mode.'
+        );
+    }
+
+    assertCanControl(interaction.member, player);
+
+    const guildData = getGuildMusicData(guildId);
     guildData.twentyFourSeven = enabled;
+
+    if (enabled) {
+        if (guildData.idleTimeout) {
+            clearTimeout(guildData.idleTimeout);
+            guildData.idleTimeout = null;
+        }
+    } else if (!player.playing && !player.paused && !player.queue?.length) {
+        scheduleIdleDisconnect(client, player, guildData);
+    }
+
     return successEmbed(
         '24/7 Mode',
         enabled
             ? '24/7 mode enabled. The bot will stay in the voice channel when the queue ends.'
-            : '24/7 mode disabled. The bot will leave after 30 seconds of idle time.',
+            : '24/7 mode disabled. The bot will leave after 30 seconds of idle time.'
     );
 }
 
