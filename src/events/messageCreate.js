@@ -150,6 +150,7 @@ async function handlePrefixCommand(message, client) {
 async function handleCountingGame(message, client) {
   try {
     const config = await getCountingGameConfig(client, message.guild.id);
+
     if (!config.enabled || !config.channelId || message.channel.id !== config.channelId) {
       return false;
     }
@@ -158,20 +159,23 @@ async function handleCountingGame(message, client) {
     const validCount = isValidCountingMessage(content, config);
     const invalidAttempt = !validCount || message.author.id === config.lastUserId;
 
+    // Incorrect count
     if (invalidAttempt) {
-  await message.delete().catch(() => {});
 
-  // React with skull when the count is incorrect
-  await message.react('💀').catch((error) => {
-    logger.error('Failed to add counting failure reaction:', error);
-  });
+      // React BEFORE deleting the message
+      await message.react('💀').catch((error) => {
+        logger.error('Failed to add counting failure reaction:', error);
+      });
 
-  await saveCountingGameConfig(client, message.guild.id, {
-    ...config,
-    nextNumber: 1,
-    lastUserId: null,
-    currentStreak: 0,
-  });
+      await message.delete().catch(() => {});
+
+      await saveCountingGameConfig(client, message.guild.id, {
+        ...config,
+        nextNumber: 1,
+        lastUserId: null,
+        currentStreak: 0,
+      });
+
       const failureMessage = await message.channel.send(
         `❌ Count broken by <@${message.author.id}>. The sequence has been reset to **1**.`
       );
@@ -183,19 +187,20 @@ async function handleCountingGame(message, client) {
       return true;
     }
 
-    // Record the successful count
+    // Successful count
     await recordCorrectCount(
       client,
       message.guild.id,
       message.author.id
     );
 
-    // React with a green checkmark
+    // React with checkmark
     await message.react('✅').catch((error) => {
       logger.error('Failed to add counting success reaction:', error);
     });
 
     return true;
+
   } catch (error) {
     logger.error('Error handling counting game:', error);
     return false;
