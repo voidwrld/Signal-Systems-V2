@@ -159,14 +159,19 @@ async function handleCountingGame(message, client) {
     const invalidAttempt = !validCount || message.author.id === config.lastUserId;
 
     if (invalidAttempt) {
-      await message.delete().catch(() => {});
-      await saveCountingGameConfig(client, message.guild.id, {
-        ...config,
-        nextNumber: 1,
-        lastUserId: null,
-        currentStreak: 0,
-      });
+  await message.delete().catch(() => {});
 
+  // React with skull when the count is incorrect
+  await message.react('💀').catch((error) => {
+    logger.error('Failed to add counting failure reaction:', error);
+  });
+
+  await saveCountingGameConfig(client, message.guild.id, {
+    ...config,
+    nextNumber: 1,
+    lastUserId: null,
+    currentStreak: 0,
+  });
       const failureMessage = await message.channel.send(
         `❌ Count broken by <@${message.author.id}>. The sequence has been reset to **1**.`
       );
