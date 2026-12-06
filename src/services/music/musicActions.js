@@ -520,7 +520,7 @@ export async function setTwentyFourSeven(client, interaction, enabled) {
         throw new TitanBotError(
             'No player',
             ErrorTypes.USER_INPUT,
-            'Join a voice channel first before changing 24/7 mode.'
+            'Start a music session before changing 24/7 settings.',
         );
     }
 
@@ -534,15 +534,19 @@ export async function setTwentyFourSeven(client, interaction, enabled) {
             clearTimeout(guildData.idleTimeout);
             guildData.idleTimeout = null;
         }
-    } else if (!player.playing && !player.paused && !player.queue?.length) {
+    } else if (
+        !player.playing &&
+        !player.paused &&
+        !player.queue.length
+    ) {
         scheduleIdleDisconnect(client, player, guildData);
     }
 
     return successEmbed(
         '24/7 Mode',
         enabled
-            ? '24/7 mode enabled. The bot will stay in the voice channel when the queue ends.'
-            : '24/7 mode disabled. The bot will leave after 30 seconds of idle time.'
+            ? '24/7 mode enabled. Signal Systems will stay connected when the queue ends.'
+            : '24/7 mode disabled. Signal Systems will disconnect after 30 seconds of inactivity.',
     );
 }
 
@@ -635,4 +639,31 @@ export async function replyMusicSuccess(interaction, embed) {
         options.flags = MessageFlags.Ephemeral;
     }
     await InteractionHelper.safeReply(interaction, options);
+}
+
+export async function setAutoplay(client, interaction, enabled) {
+    const guildId = interaction.guild.id;
+    const player = getPlayer(client, guildId);
+
+    if (!player) {
+        throw new TitanBotError(
+            'No player',
+            ErrorTypes.USER_INPUT,
+            'Start a music session before changing autoplay settings.',
+        );
+    }
+
+    assertCanControl(interaction.member, player);
+
+    const guildData = getGuildMusicData(guildId);
+    guildData.autoplay = enabled;
+
+    await refreshPlayerMessage(client, guildId);
+
+    return successEmbed(
+        'Autoplay Updated',
+        enabled
+            ? 'Autoplay enabled. When the queue ends, Signal Systems will search for related music and continue playing.'
+            : 'Autoplay disabled. Signal Systems will follow the normal queue and idle behavior.',
+    );
 }
