@@ -10,6 +10,35 @@ import {
 const UPDATE_INTERVAL_MS = 15 * 1000;
 const IDLE_DISCONNECT_MS = 30 * 1000;
 
+export function scheduleIdleDisconnect(client, player, guildData) {
+    if (guildData.idleTimeout) {
+        clearTimeout(guildData.idleTimeout);
+        guildData.idleTimeout = null;
+    }
+
+    if (guildData.twentyFourSeven) return;
+
+    guildData.idleTimeout = setTimeout(() => {
+        try {
+            const currentPlayer = client.riffy?.players?.get(player.guildId);
+
+            if (
+                currentPlayer &&
+                !currentPlayer.playing &&
+                !currentPlayer.paused &&
+                !currentPlayer.current &&
+                !currentPlayer.queue?.length
+            ) {
+                currentPlayer.destroy();
+            }
+        } catch (error) {
+            logger.error('Idle music disconnect error:', error);
+        }
+
+        guildData.idleTimeout = null;
+    }, IDLE_DISCONNECT_MS);
+}
+
 async function editOrSendPlayerMessage(client, guildData, channelId, embed, components) {
     const channel = client.channels.cache.get(channelId);
     if (!channel) {
@@ -153,28 +182,53 @@ export function setupPlayerHandler(client) {
     });
 
     client.riffy.on('queueEnd', async (player) => {
-        try {
-            const guildData = getGuildMusicData(player.guildId);
-            clearUpdateInterval(guildData);
+    try {
+        const guildData = getGuildMusicData(player.guildId);
+        clearUpdateInterval(guildData);
 
-            if (guildData.autoplay) {
-                player.autoplay(player);
-                return;
+             // Try Riffy's built-in related-song autoplay.
+        if (guildData.autoplay) {
+            try {
+                await player.autoplay(player);
             }
 
-            if (guildData.playerMessageId && guildData.playerChannelId) {
-                try {
-                    const channel = client.channels.cache.get(guildData.playerChannelId);
-                    if (channel) {
-                        const msg = await channel.messages.fetch(guildData.playerMessageId);
-                        await msg.delete();
-                    }
-                } catch {
-                    // already deleted
+            // A recommendation was found and playback is continuing.
+                if (player.playing || player.queue.length > 0) {
+                    return;
                 }
-                guildData.playerMessageId = null;
-                guildData.playerChannelId = null;
+            } catch (error) {
+                logger.error('Autoplay failed:', error);
             }
+        }
+
+        // No recommendation was found or autoplay is disabled.
+        if (guildData.playerMessageId && guildData.playerChannelId) {
+            try {
+                const channel = client.channels.cache.get(
+                    guildData.playerChannelId,
+                );
+
+                if (channel) {
+                    const msg = await channel.messages.fetch(
+                        guildData.playerMessageId,
+                    );
+
+                    await msg.delete();
+                }
+            } catch {
+                // Player message already deleted.
+            }
+
+            guildData.playerMessageId = null;
+            guildData.playerChannelId = null;
+        }
+
+        // Disconnect after 30 seconds only when 24/7 is disabled.
+        scheduleIdleDisconnect(client, player, guildData);
+    } catch (error) {
+        logger.error('Music queueEnd error:', error);
+    }
+});
 
             if (!guildData.twentyFourSeven) {
                 if (guildData.idleTimeout) {
