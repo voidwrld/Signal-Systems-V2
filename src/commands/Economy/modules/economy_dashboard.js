@@ -68,7 +68,7 @@ async function buildDashboardEmbed(guild, client) {
             { name: '💱 Currency Symbol', value: `\`${currencySymbol}\``, inline: true },
             { name: '📝 Currency Name', value: `\`${currencyName}\``, inline: true },
         )
-        .setFooter({ text: 'Dashboard closes after 10 minutes of inactivity' })
+        .setFooter({ text: 'Dashboard closes after 5 minutes of inactivity' })
         .setTimestamp();
 }
 
@@ -256,7 +256,7 @@ async function handleAddCurrency(selectInteraction, rootInteraction, guild, clie
         .setStyle(TextInputStyle.Short)
         .setPlaceholder('wallet')
         .setMinLength(1)
-        .setMaxLength(5)
+        .setMaxLength(6)
         .setRequired(true);
 
     modal.addLabelComponents(userLabel);
