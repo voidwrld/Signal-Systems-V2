@@ -1,6 +1,6 @@
 export const shopItems = [
     {
-        id: 'extra_work',
+        id: '1',
         name: 'Extra Work Shift',
         price: 5000,
         description: 'Allows 1 extra use of the `/work` command.',
@@ -14,7 +14,7 @@ cooldown: 86400000,
         }
     },
     {
-        id: 'bank_upgrade_1',
+        id: '2',
         name: 'Bank Upgrade I',
         price: 15000,
         description: 'Increases bank capacity and allows more funds to be deposited.',
@@ -26,7 +26,7 @@ cooldown: 86400000,
         }
     },
     {
-        id: 'diamond_pickaxe',
+        id: '3',
         name: 'Diamond Pickaxe',
         price: 50000,
         description: 'Increases yield from `/mine`',
@@ -38,19 +38,19 @@ cooldown: 86400000,
         }
     },
     {
-        id: 'premium_role',
+        id: '4',
         name: 'Premium Server Role',
-        price: 15000,
-        description: 'A special role granting a fancy color and a 10% daily bonus.',
+        price: 1500000,
+        description: 'A special role granting a fancy color and a 150% daily bonus.',
         type: 'role',
 roleId: null,
         effect: {
             type: 'daily_bonus',
-            multiplier: 1.1
+            multiplier: 1.50
         }
     },
     {
-        id: 'lucky_clover',
+        id: '5',
         name: 'Lucky Clover',
         price: 10000,
         description: 'Increases the chance of winning a higher payout on `/gamble` once.',
@@ -58,12 +58,12 @@ roleId: null,
         maxQuantity: 10,
         effect: {
             type: 'gamble_boost',
-            multiplier: 1.5,
+            multiplier: 2.0,
             uses: 1
         }
     },
     {
-        id: 'fishing_rod',
+        id: '6',
         name: '🎣 Fishing Rod',
         price: 5000,
         description: 'Used for fishing commands',
@@ -71,11 +71,11 @@ roleId: null,
         durability: 100,
         effect: {
             type: 'fishing_yield',
-            multiplier: 1.0
+            multiplier: 1.25
         }
     },
     {
-        id: 'pickaxe',
+        id: '7',
         name: '⛏️ Pickaxe',
         price: 7500,
         description: 'Used for mining commands',
@@ -83,11 +83,11 @@ roleId: null,
         durability: 100,
         effect: {
             type: 'mining_yield',
-            multiplier: 1.2
+            multiplier: 1.75
         }
     },
     {
-        id: 'laptop',
+        id: '8',
         name: '💻 Laptop',
         price: 15000,
         description: 'Increases work earnings',
@@ -95,11 +95,11 @@ roleId: null,
         durability: 200,
         effect: {
             type: 'work_yield',
-            multiplier: 1.5
+            multiplier: 2.0
         }
     },
     {
-        id: 'lucky_charm',
+        id: '9',
         name: '🍀 Lucky Charm',
         price: 10000,
         description: 'Increases luck for gambling. Has 3 uses before being consumed.',
@@ -112,19 +112,19 @@ roleId: null,
         }
     },
     {
-        id: 'bank_note',
+        id: '10',
         name: '📜 Bank Note',
         price: 25000,
-        description: 'Increases bank capacity by 10,000. Can be purchased multiple times.',
+        description: 'Increases bank capacity by 25,000. Can be purchased multiple times.',
         type: 'tool',
         durability: null,
         effect: {
             type: 'bank_capacity',
-            increase: 10000
+            increase: 25000
         }
     },
     {
-        id: 'personal_safe',
+        id: '11',
         name: '🔒 Personal Safe',
         price: 30000,
         description: 'Protects your money from theft. Prevents others from robbing you.',
