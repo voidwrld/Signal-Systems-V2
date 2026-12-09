@@ -36,8 +36,8 @@ export default {
     const amount = interaction.options.getInteger("amount");
     const channel = interaction.channel;
 
-    if (amount < 1 || amount > 100)
-      return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Please specify a number between 1 and 100.' });
+    if (amount < 1 || amount > 1000)
+      return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Please specify a number between 1 and 1000.' });
 
     try {
       const fetched = await channel.messages.fetch({ limit: amount });
