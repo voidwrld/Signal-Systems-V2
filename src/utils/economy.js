@@ -9,7 +9,7 @@ import { DEFAULT_ECONOMY_DATA } from './constants.js';
 import { createError, ErrorTypes, wrapServiceBoundary } from './errorHandler.js';
 
 const ECONOMY_CONFIG = BotConfig.economy || {};
-const BASE_BANK_CAPACITY = ECONOMY_CONFIG.baseBankCapacity || 100000000;
+const BASE_BANK_CAPACITY = ECONOMY_CONFIG.baseBankCapacity || 1000000;
 const BANK_CAPACITY_PER_LEVEL = ECONOMY_CONFIG.bankCapacityPerLevel || 50000;
 const DAILY_AMOUNT = ECONOMY_CONFIG.dailyAmount || 100;
 const WORK_MIN = ECONOMY_CONFIG.workMin || 10;
@@ -52,7 +52,7 @@ export function getMaxBankCapacity(userData) {
 }
 
 export function formatCurrency(amount) {
-    const currencyName = ECONOMY_CONFIG.currency?.name || 'coins';
+    const currencyName = ECONOMY_CONFIG.currency?.name || 'bytes';
     return `${amount.toLocaleString()} ${currencyName}`;
 }
 
