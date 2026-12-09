@@ -21,10 +21,6 @@ const WORK_JOBS = [
     "Librarian",
     "Gardener",
     "Data Analyst",
-    "OF Model",
-    "DJ",
-    "Realtor"
-    "CNA"
 ];
 
 export default {
