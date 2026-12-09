@@ -11,7 +11,7 @@ import { createError, ErrorTypes, wrapServiceBoundary } from './errorHandler.js'
 const ECONOMY_CONFIG = BotConfig.economy || {};
 const BASE_BANK_CAPACITY = ECONOMY_CONFIG.baseBankCapacity || 1000000;
 const BANK_CAPACITY_PER_LEVEL = ECONOMY_CONFIG.bankCapacityPerLevel || 50000;
-const DAILY_AMOUNT = ECONOMY_CONFIG.dailyAmount || 100;
+const DAILY_AMOUNT = ECONOMY_CONFIG.dailyAmount || 10000;
 const WORK_MIN = ECONOMY_CONFIG.workMin || 10;
 const WORK_MAX = ECONOMY_CONFIG.workMax || 100;
 const COOLDOWNS = ECONOMY_CONFIG.cooldowns || {
